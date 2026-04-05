@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assistir Vídeos — TubeCoin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black:#080a0f; --dark:#0e1117; --card:#13181f; --border:#1e2530;
+      --mid:#2a3344; --muted:#5a6a80; --light:#c8d4e3; --white:#eef2f8;
+      --gold:#f5c842; --gold2:#e8a800; --green:#22c97a; --red:#ff4d6a; --blue:#3a8eff;
+      --font-display:'Bebas Neue',sans-serif; --font-body:'DM Sans',sans-serif; --font-mono:'JetBrains Mono',monospace;
+      --r:12px; --r-lg:20px; --trans:0.22s cubic-bezier(.4,0,.2,1); --sidebar:240px;
+    }
+    html { scroll-behavior:smooth; }
+    body { background:var(--black); color:var(--light); font-family:var(--font-body); font-size:15px; line-height:1.6; display:flex; min-height:100vh; }
+    a { color:inherit; text-decoration:none; }
+    button { cursor:pointer; border:none; background:none; font:inherit; }
+    ::-webkit-scrollbar { width:5px; } ::-webkit-scrollbar-track { background:var(--dark); } ::-webkit-scrollbar-thumb { background:var(--mid); border-radius:3px; }
+
+    /* sidebar (same as dashboard) */
+    .sidebar { width:var(--sidebar); background:var(--dark); border-right:1px solid var(--border); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:50; }
+    .sidebar-logo { padding:24px 20px; font-family:var(--font-display); font-size:22px; color:var(--white); border-bottom:1px solid var(--border); letter-spacing:.04em; }
+    .sidebar-logo span { color:var(--gold); }
+    .sidebar-nav { flex:1; padding:16px 12px; overflow-y:auto; }
+    .nav-section-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); padding:8px 8px 6px; margin-top:8px; }
+    .nav-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; font-size:14px; font-weight:500; color:var(--muted); transition:all var(--trans); margin-bottom:2px; }
+    .nav-item:hover { background:var(--card); color:var(--white); }
+    .nav-item.active { background:rgba(245,200,66,.1); color:var(--gold); border:1px solid rgba(245,200,66,.2); }
+    .nav-item .icon { font-size:17px; width:20px; text-align:center; flex-shrink:0; }
+    .nav-badge { margin-left:auto; background:var(--gold); color:var(--black); font-size:10px; font-weight:700; padding:2px 7px; border-radius:100px; }
+    .sidebar-bottom { padding:16px 12px; border-top:1px solid var(--border); }
+    .wallet-pill { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:12px; display:flex; align-items:center; gap:10px; cursor:pointer; transition:border-color var(--trans); }
+    .wallet-pill:hover { border-color:var(--gold); }
+    .wallet-avatar { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--gold),var(--gold2)); display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; color:var(--black); flex-shrink:0; }
+    .wallet-info { flex:1; min-width:0; }
+    .wallet-name { font-size:13px; font-weight:600; color:var(--white); }
+    .wallet-addr { font-family:var(--font-mono); font-size:10px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .wallet-dot { width:8px; height:8px; border-radius:50%; background:var(--green); flex-shrink:0; }
+
+    .main { margin-left:var(--sidebar); flex:1; display:flex; flex-direction:column; min-height:100vh; }
+    .topbar { background:rgba(8,10,15,.8); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); padding:0 32px; height:64px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:40; }
+    .topbar-left { display:flex; align-items:center; gap:16px; }
+    .topbar-title { font-size:18px; font-weight:700; color:var(--white); }
+    .topbar-right { display:flex; align-items:center; gap:12px; }
+    .btn { display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:var(--r); font-weight:600; font-size:14px; transition:all var(--trans); }
+    .btn-gold { background:var(--gold); color:var(--black); }
+    .btn-gold:hover { background:var(--gold2); transform:translateY(-1px); }
+    .btn-sm { padding:8px 14px; font-size:13px; }
+    .btn-outline { border:1.5px solid var(--border); color:var(--light); }
+    .btn-outline:hover { border-color:var(--gold); color:var(--gold); }
+
+    .content { padding:28px 32px; flex:1; }
+
+    /* ── Search & filters ── */
+    .search-row { display:flex; align-items:center; gap:12px; margin-bottom:24px; flex-wrap:wrap; }
+    .search-input-wrap { flex:1; position:relative; min-width:200px; }
+    .search-input-wrap .icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:16px; }
+    .search-input { width:100%; background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:11px 16px 11px 42px; font:inherit; font-size:14px; color:var(--white); outline:none; transition:border-color var(--trans); }
+    .search-input:focus { border-color:var(--gold); }
+    .search-input::placeholder { color:var(--muted); }
+    .filter-pills { display:flex; gap:8px; flex-wrap:wrap; }
+    .filter-pill { padding:8px 16px; border-radius:100px; font-size:13px; font-weight:500; background:var(--card); border:1px solid var(--border); color:var(--muted); cursor:pointer; transition:all var(--trans); white-space:nowrap; }
+    .filter-pill:hover { border-color:var(--mid); color:var(--light); }
+    .filter-pill.active { background:rgba(245,200,66,.1); border-color:rgba(245,200,66,.3); color:var(--gold); }
+
+    /* ── Player ── */
+    .player-layout { display:grid; grid-template-columns:1fr 360px; gap:24px; margin-bottom:24px; }
+    .player-panel {
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--r-lg);
+      overflow:hidden;
+    }
+    .player-screen {
+      background:var(--black);
+      aspect-ratio:16/9;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      cursor:pointer;
+      overflow:hidden;
+    }
+    .player-thumb {
+      width:100%;
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+      background:linear-gradient(135deg, #0e1117 0%, #080a0f 100%);
+    }
+    .player-emoji { font-size:64px; }
+    .play-overlay {
+      position:absolute; inset:0;
+      background:rgba(0,0,0,.3);
+      display:flex; align-items:center; justify-content:center;
+      opacity:0;
+      transition:opacity var(--trans);
+    }
+    .player-screen:hover .play-overlay { opacity:1; }
+    .play-big {
+      width:80px; height:80px;
+      border-radius:50%;
+      background:rgba(245,200,66,.9);
+      display:flex; align-items:center; justify-content:center;
+      font-size:28px;
+      transform:scale(.9);
+      transition:transform var(--trans);
+    }
+    .player-screen:hover .play-big { transform:scale(1); }
+
+    /* earning overlay */
+    .earn-overlay {
+      position:absolute;
+      top:14px; right:14px;
+      background:rgba(34,201,122,.15);
+      border:1px solid rgba(34,201,122,.3);
+      border-radius:100px;
+      padding:6px 14px;
+      font-size:12px; font-weight:700; color:var(--green);
+      display:flex; align-items:center; gap:6px;
+      display:none;
+    }
+    .earn-overlay.show { display:flex; }
+    .earn-dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation:blink 1.2s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1;}50%{opacity:.2;} }
+
+    /* reward popup */
+    .reward-popup {
+      position:absolute;
+      top:50%; left:50%;
+      transform:translate(-50%,-50%) scale(0);
+      background:var(--card);
+      border:2px solid var(--gold);
+      border-radius:var(--r-lg);
+      padding:24px 32px;
+      text-align:center;
+      z-index:10;
+      transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+      pointer-events:none;
+    }
+    .reward-popup.show { transform:translate(-50%,-50%) scale(1); }
+    .reward-popup .rp-amount { font-family:var(--font-display); font-size:56px; color:var(--gold); line-height:1; }
+    .reward-popup .rp-label { font-size:14px; color:var(--muted); margin-top:4px; }
+
+    /* controls */
+    .player-controls { padding:16px 20px; }
+    .progress-bar { height:4px; background:var(--mid); border-radius:2px; margin-bottom:12px; cursor:pointer; overflow:hidden; }
+    .progress-fill { height:100%; background:var(--gold); border-radius:2px; width:0%; transition:width .5s linear; }
+    .controls-row { display:flex; align-items:center; gap:12px; }
+    .ctrl-btn { font-size:18px; color:var(--muted); transition:color var(--trans); padding:4px; }
+    .ctrl-btn:hover { color:var(--white); }
+    .ctrl-btn.active { color:var(--gold); }
+    .time-display { font-family:var(--font-mono); font-size:13px; color:var(--muted); }
+    .player-title-row { padding:16px 20px 0; border-top:1px solid var(--border); }
+    .player-title { font-size:16px; font-weight:700; color:var(--white); margin-bottom:6px; }
+    .player-meta { display:flex; align-items:center; gap:14px; font-size:13px; color:var(--muted); padding-bottom:16px; }
+
+    /* reward progress inside player */
+    .reward-track {
+      margin:12px 20px 16px;
+      background:var(--dark);
+      border:1px solid var(--border);
+      border-radius:var(--r);
+      padding:14px;
+    }
+    .rt-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px; }
+    .rt-title { font-weight:600; color:var(--white); }
+    .rt-reward { font-family:var(--font-mono); font-weight:700; color:var(--gold); }
+    .rt-bar { height:6px; background:var(--mid); border-radius:3px; overflow:hidden; margin-bottom:8px; }
+    .rt-fill { height:100%; background:linear-gradient(90deg,var(--gold2),var(--gold)); border-radius:3px; width:0%; transition:width .5s linear; }
+    .rt-milestones { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); }
+    .rt-milestone.reached { color:var(--green); font-weight:700; }
+
+    /* ── Queue panel ── */
+    .queue-panel {
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--r-lg);
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+      max-height:500px;
+    }
+    .queue-header { padding:16px 20px; border-bottom:1px solid var(--border); font-size:15px; font-weight:700; color:var(--white); display:flex; justify-content:space-between; align-items:center; }
+    .queue-list { overflow-y:auto; flex:1; }
+    .queue-item {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:12px 16px;
+      border-bottom:1px solid rgba(30,37,48,.5);
+      cursor:pointer;
+      transition:background var(--trans);
+    }
+    .queue-item:hover { background:rgba(255,255,255,.03); }
+    .queue-item.active { background:rgba(245,200,66,.06); border-left:3px solid var(--gold); }
+    .queue-thumb { width:52px; height:36px; border-radius:8px; background:var(--mid); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+    .queue-info { flex:1; min-width:0; }
+    .queue-title { font-size:13px; font-weight:600; color:var(--white); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:2px; }
+    .queue-meta { font-size:11px; color:var(--muted); }
+    .queue-reward { font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--gold); flex-shrink:0; }
+    .queue-status { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+    .qs-available { background:var(--green); }
+    .qs-done { background:var(--muted); }
+    .qs-cooldown { background:var(--red); }
+
+    /* ── Video grid ── */
+    .video-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:20px; }
+    .vcard {
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--r-lg);
+      overflow:hidden;
+      cursor:pointer;
+      transition:all var(--trans);
+    }
+    .vcard:hover { border-color:var(--gold); transform:translateY(-3px); box-shadow:0 8px 32px rgba(0,0,0,.3); }
+    .vcard-thumb { aspect-ratio:16/9; background:var(--dark); display:flex; align-items:center; justify-content:center; font-size:48px; position:relative; }
+    .vcard-duration { position:absolute; bottom:8px; right:10px; background:rgba(0,0,0,.8); border-radius:5px; padding:2px 8px; font-size:11px; font-weight:600; color:var(--white); font-family:var(--font-mono); }
+    .vcard-reward-badge { position:absolute; top:8px; left:8px; background:rgba(245,200,66,.9); border-radius:6px; padding:2px 8px; font-size:11px; font-weight:700; color:var(--black); }
+    .vcard-body { padding:16px; }
+    .vcard-title { font-size:14px; font-weight:700; color:var(--white); margin-bottom:8px; line-height:1.4; }
+    .vcard-meta { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
+    .vcard-status { font-size:11px; font-weight:700; padding:3px 8px; border-radius:5px; }
+    .vcs-available { background:rgba(34,201,122,.15); color:var(--green); }
+    .vcs-done { background:rgba(90,106,128,.15); color:var(--muted); }
+    .vcs-cooldown { background:rgba(255,77,106,.15); color:var(--red); }
+    .vcs-watching { background:rgba(245,200,66,.15); color:var(--gold); animation:watchingPulse 1.5s ease-in-out infinite; }
+    @keyframes watchingPulse { 0%,100%{opacity:1;}50%{opacity:.5;} }
+
+    /* ── Section tab bar ── */
+    .tab-bar { display:flex; gap:4px; margin-bottom:24px; background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:4px; width:fit-content; }
+    .tab { padding:8px 20px; border-radius:8px; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; transition:all var(--trans); }
+    .tab.active { background:var(--dark); color:var(--white); border:1px solid var(--border); }
+
+    /* ── Toast ── */
+    .toast-container { position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:10px; }
+    .toast { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:14px 18px; font-size:14px; display:flex; align-items:center; gap:12px; box-shadow:0 8px 32px rgba(0,0,0,.4); animation:slideIn .3s ease; min-width:280px; }
+    .toast.success { border-color:rgba(34,201,122,.3); }
+    .toast.error { border-color:rgba(255,77,106,.3); }
+    @keyframes slideIn { from{transform:translateX(120%);opacity:0;}to{transform:translateX(0);opacity:1;} }
+    @keyframes slideOut { from{transform:translateX(0);opacity:1;}to{transform:translateX(120%);opacity:0;} }
+
+    @media(max-width:1100px){.player-layout{grid-template-columns:1fr;}.queue-panel{max-height:300px;}}
+    @media(max-width:768px){.sidebar{transform:translateX(-100%)}.main{margin-left:0}.content{padding:16px}}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">TUBE<span>COIN</span></div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a href="dashboard.html" class="nav-item"><span class="icon">◈</span> Dashboard</a>
+    <a href="videos.html" class="nav-item active"><span class="icon">▶</span> Assistir Vídeos <span class="nav-badge">12</span></a>
+    <a href="dashboard.html#saque" class="nav-item"><span class="icon">💸</span> Sacar via PIX</a>
+    <div class="nav-section-label">Comunidade</div>
+    <a href="dashboard.html#governanca" class="nav-item"><span class="icon">🗳</span> Governança DAO</a>
+    <a href="dashboard.html#auditoria" class="nav-item"><span class="icon">🔍</span> Auditoria</a>
+    <div class="nav-section-label">Conta</div>
+    <a href="index.html" class="nav-item"><span class="icon">←</span> Voltar ao Site</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="wallet-pill">
+      <div class="wallet-avatar">N</div>
+      <div class="wallet-info"><div class="wallet-name">Nicolas V.</div><div class="wallet-addr">0x4f2a...8b3c</div></div>
+      <div class="wallet-dot"></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">Assistir Vídeos</div>
+    </div>
+    <div class="topbar-right">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:8px 16px;font-size:13px;display:flex;align-items:center;gap:8px;">
+        <span style="color:var(--muted)">Saldo:</span>
+        <span style="font-family:var(--font-mono);font-weight:700;color:var(--gold);" id="topbar-balance">3.280 TBC</span>
+      </div>
+      <a href="dashboard.html#saque" class="btn btn-gold btn-sm">💸 Sacar</a>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- Player section -->
+    <div class="player-layout">
+
+      <!-- Player -->
+      <div class="player-panel">
+        <div class="player-screen" id="player-screen" onclick="togglePlay()">
+          <div class="player-thumb" id="player-thumb">
+            <div class="player-emoji" id="player-emoji">🚀</div>
+            <div style="font-size:15px;color:var(--muted);">Clique para assistir</div>
+          </div>
+          <div class="play-overlay">
+            <div class="play-big" id="play-big">▶</div>
+          </div>
+          <div class="earn-overlay" id="earn-overlay">
+            <div class="earn-dot"></div>
+            <span id="earn-label">Ganhando TBC...</span>
+          </div>
+          <div class="reward-popup" id="reward-popup">
+            <div class="rp-amount" id="rp-amount">+15</div>
+            <div class="rp-label">TBC conquistados! 🎉</div>
+          </div>
+        </div>
+
+        <!-- Reward track -->
+        <div class="reward-track">
+          <div class="rt-header">
+            <div class="rt-title">Progresso de Recompensa</div>
+            <div class="rt-reward" id="rt-reward-label">+10 TBC</div>
+          </div>
+          <div class="rt-bar"><div class="rt-fill" id="rt-fill"></div></div>
+          <div class="rt-milestones">
+            <span class="rt-milestone" id="ms-0">0s</span>
+            <span class="rt-milestone" id="ms-30">30s — 10 TBC</span>
+            <span class="rt-milestone" id="ms-60">60s — 15 TBC ⭐</span>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="player-controls">
+          <div class="progress-bar" onclick="seekVideo(event)">
+            <div class="progress-fill" id="video-progress"></div>
+          </div>
+          <div class="controls-row">
+            <button class="ctrl-btn" id="play-btn" onclick="togglePlay()">▶</button>
+            <button class="ctrl-btn" onclick="rewindVideo()">⟪</button>
+            <span class="time-display" id="time-display">0:00 / 0:00</span>
+            <div style="flex:1;"></div>
+            <button class="ctrl-btn" id="vol-btn" onclick="toggleMute()">🔊</button>
+          </div>
+        </div>
+
+        <!-- Title -->
+        <div class="player-title-row">
+          <div class="player-title" id="player-title">Selecione um vídeo para começar</div>
+          <div class="player-meta">
+            <span id="player-category">—</span>
+            <span id="player-duration">—</span>
+            <span id="player-reward-meta" style="color:var(--gold);font-weight:700;">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Queue -->
+      <div class="queue-panel">
+        <div class="queue-header">
+          <span>🎬 Fila de Vídeos</span>
+          <span style="font-size:12px;color:var(--muted);" id="queue-count">12 disponíveis</span>
+        </div>
+        <div class="queue-list" id="queue-list"></div>
+      </div>
+    </div>
+
+    <!-- All videos -->
+    <div class="section-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <h2 style="font-size:16px;font-weight:700;color:var(--white);">Todos os Vídeos</h2>
+      <span style="font-size:13px;color:var(--muted);" id="videos-count">12 vídeos disponíveis</span>
+    </div>
+
+    <!-- Search & filter -->
+    <div class="search-row">
+      <div class="search-input-wrap">
+        <span class="icon">🔍</span>
+        <input class="search-input" type="text" placeholder="Pesquisar vídeos..." id="search-input" oninput="filterVideos()" />
+      </div>
+      <div class="filter-pills">
+        <div class="filter-pill active" onclick="setFilter('all', this)">Todos</div>
+        <div class="filter-pill" onclick="setFilter('available', this)">Disponíveis</div>
+        <div class="filter-pill" onclick="setFilter('done', this)">Assistidos</div>
+        <div class="filter-pill" onclick="setFilter('bonus', this)">Bônus ⭐</div>
+      </div>
+    </div>
+
+    <div class="video-grid" id="video-grid"></div>
+
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ── Dados ────────────────────────────────────────────────
+const allVideos = [
+  { id:1, emoji:'🚀', title:'Como a Blockchain Funciona na Prática', category:'Tecnologia', dur:'4:32', durSec:272, reward:15, status:'available', bonus:true },
+  { id:2, emoji:'💡', title:'Descentralização: O Futuro da Internet', category:'Educação', dur:'3:10', durSec:190, reward:10, status:'available', bonus:false },
+  { id:3, emoji:'🎮', title:'GameFi e Play-to-Earn em 2025', category:'Games', dur:'6:45', durSec:405, reward:15, status:'available', bonus:true },
+  { id:4, emoji:'📊', title:'DeFi para Iniciantes — Guia Completo', category:'Finanças', dur:'8:20', durSec:500, reward:15, status:'cooldown', bonus:true },
+  { id:5, emoji:'🌐', title:'Web3 e Identidade Digital', category:'Tecnologia', dur:'2:55', durSec:175, reward:10, status:'done', bonus:false },
+  { id:6, emoji:'₿', title:'Bitcoin vs Ethereum: Qual Escolher?', category:'Crypto', dur:'5:10', durSec:310, reward:15, status:'available', bonus:true },
+  { id:7, emoji:'🔐', title:'Segurança de Carteiras Cripto', category:'Segurança', dur:'3:40', durSec:220, reward:10, status:'available', bonus:false },
+  { id:8, emoji:'🌱', title:'ESG e Blockchain Verde', category:'Sustentabilidade', dur:'4:00', durSec:240, reward:15, status:'available', bonus:true },
+  { id:9, emoji:'📱', title:'Apps Descentralizados (dApps) Explicados', category:'Tecnologia', dur:'5:30', durSec:330, reward:15, status:'done', bonus:true },
+  { id:10, emoji:'🤖', title:'IA e Blockchain: A Fusão do Futuro', category:'IA', dur:'7:15', durSec:435, reward:15, status:'available', bonus:true },
+  { id:11, emoji:'💼', title:'Como Investir em Projetos DeFi', category:'Finanças', dur:'9:00', durSec:540, reward:15, status:'available', bonus:true },
+  { id:12, emoji:'🗳', title:'Governança DAO na Prática', category:'Governança', dur:'4:45', durSec:285, reward:15, status:'available', bonus:true },
+];
+
+let currentFilter = 'all';
+let searchTerm = '';
+let currentVideo = null;
+let isPlaying = false;
+let watchTimer = null;
+let elapsedSec = 0;
+let heartbeatInterval = null;
+let balance = 3280;
+
+// ── Build queue ──────────────────────────────────────────
+function buildQueue() {
+  const list = document.getElementById('queue-list');
+  list.innerHTML = '';
+  const statusColor = { available:'qs-available', done:'qs-done', cooldown:'qs-cooldown' };
+  allVideos.forEach(v => {
+    list.innerHTML += `
+      <div class="queue-item ${currentVideo?.id === v.id ? 'active' : ''}" onclick="loadVideo(${v.id})">
+        <div class="queue-thumb">${v.emoji}</div>
+        <div class="queue-info">
+          <div class="queue-title">${v.title}</div>
+          <div class="queue-meta">${v.category} · ${v.dur}</div>
+        </div>
+        <div class="queue-reward">+${v.reward}</div>
+        <div class="queue-status ${statusColor[v.status]}"></div>
+      </div>`;
+  });
+}
+
+// ── Build grid ───────────────────────────────────────────
+function buildGrid() {
+  const grid = document.getElementById('video-grid');
+  grid.innerHTML = '';
+  const statusClass = { available:'vcs-available', done:'vcs-done', cooldown:'vcs-cooldown' };
+  const statusLabel = { available:'Disponível', done:'Assistido', cooldown:'Cooldown' };
+  let filtered = allVideos.filter(v => {
+    const matchSearch = v.title.toLowerCase().includes(searchTerm.toLowerCase()) || v.category.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchFilter = currentFilter === 'all' || currentFilter === v.status || (currentFilter === 'bonus' && v.bonus);
+    return matchSearch && matchFilter;
+  });
+  document.getElementById('videos-count').textContent = `${filtered.length} vídeos`;
+  filtered.forEach(v => {
+    const isWatching = currentVideo?.id === v.id && isPlaying;
+    grid.innerHTML += `
+      <div class="vcard" onclick="loadVideo(${v.id})">
+        <div class="vcard-thumb">
+          ${v.emoji}
+          <div class="vcard-duration">${v.dur}</div>
+          ${v.bonus ? `<div class="vcard-reward-badge">⭐ +${v.reward} TBC</div>` : `<div class="vcard-reward-badge">+${v.reward} TBC</div>`}
+        </div>
+        <div class="vcard-body">
+          <div class="vcard-title">${v.title}</div>
+          <div class="vcard-meta">
+            <span>${v.category}</span>
+            <span class="vcard-status ${isWatching ? 'vcs-watching' : statusClass[v.status]}">${isWatching ? '● Assistindo' : statusLabel[v.status]}</span>
+          </div>
+        </div>
+      </div>`;
+  });
+}
+
+function filterVideos() {
+  searchTerm = document.getElementById('search-input').value;
+  buildGrid();
+}
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  buildGrid();
+}
+
+// ── Load video ───────────────────────────────────────────
+function loadVideo(id) {
+  stopVideo();
+  currentVideo = allVideos.find(v => v.id === id);
+  if (!currentVideo) return;
+
+  if (currentVideo.status === 'cooldown') {
+    showToast('⏱ Cooldown ativo. Tente em 1 hora.', 'error');
+    return;
+  }
+
+  document.getElementById('player-emoji').textContent = currentVideo.emoji;
+  document.getElementById('player-title').textContent = currentVideo.title;
+  document.getElementById('player-category').textContent = currentVideo.category;
+  document.getElementById('player-duration').textContent = currentVideo.dur;
+  document.getElementById('player-reward-meta').textContent = `+${currentVideo.reward} TBC`;
+  document.getElementById('rt-reward-label').textContent = `+${currentVideo.reward} TBC`;
+  document.getElementById('video-progress').style.width = '0%';
+  document.getElementById('rt-fill').style.width = '0%';
+  document.getElementById('time-display').textContent = `0:00 / ${currentVideo.dur}`;
+  elapsedSec = 0;
+  buildQueue();
+  buildGrid();
+  startPlay();
+}
+
+// ── Playback ─────────────────────────────────────────────
+function startPlay() {
+  if (!currentVideo) { showToast('Selecione um vídeo primeiro!', 'error'); return; }
+  if (currentVideo.status === 'done') { showToast('✅ Você já assistiu este vídeo.', 'info'); }
+
+  isPlaying = true;
+  document.getElementById('play-btn').textContent = '⏸';
+  document.getElementById('play-big').textContent = '⏸';
+  document.getElementById('earn-overlay').classList.add('show');
+
+  watchTimer = setInterval(() => {
+    elapsedSec++;
+    const total = currentVideo.durSec;
+    const pct = Math.min(elapsedSec / total * 100, 100);
+    document.getElementById('video-progress').style.width = pct + '%';
+    document.getElementById('rt-fill').style.width = Math.min(elapsedSec / 60 * 100, 100) + '%';
+
+    // Time display
+    const m = Math.floor(elapsedSec / 60), s = elapsedSec % 60;
+    document.getElementById('time-display').textContent = `${m}:${s.toString().padStart(2,'0')} / ${currentVideo.dur}`;
+
+    // Milestone 30s
+    if (elapsedSec === 30) {
+      document.getElementById('ms-30').classList.add('reached');
+      document.getElementById('earn-label').textContent = '+10 TBC garantidos!';
+      showToast('🎉 30 segundos! +10 TBC garantidos.', 'success');
+    }
+    // Milestone 60s → bonus
+    if (elapsedSec === 60) {
+      document.getElementById('ms-60').classList.add('reached');
+      document.getElementById('earn-label').textContent = '+15 TBC com bônus!';
+      showToast('⭐ Bônus desbloqueado! +15 TBC no total.', 'success');
+    }
+    // Video ends
+    if (elapsedSec >= total) {
+      completeVideo();
+    }
+  }, 1000); // 1s real = 1s do vídeo (demo)
+
+  // Heartbeat simulado
+  heartbeatInterval = setInterval(() => {
+    // Em produção: POST /api/video/session/heartbeat
+    console.log(`[Heartbeat] sessionId=demo elapsed=${elapsedSec}s`);
+  }, 10000);
+}
+
+function togglePlay() {
+  if (!currentVideo) { showToast('Selecione um vídeo!', 'error'); return; }
+  if (isPlaying) {
+    pauseVideo();
+  } else {
+    startPlay();
+  }
+}
+
+function pauseVideo() {
+  isPlaying = false;
+  clearInterval(watchTimer);
+  clearInterval(heartbeatInterval);
+  document.getElementById('play-btn').textContent = '▶';
+  document.getElementById('play-big').textContent = '▶';
+  document.getElementById('earn-overlay').classList.remove('show');
+}
+
+function stopVideo() {
+  pauseVideo();
+  elapsedSec = 0;
+}
+
+function rewindVideo() {
+  elapsedSec = Math.max(0, elapsedSec - 10);
+}
+
+function seekVideo(e) {
+  if (!currentVideo) return;
+  const bar = e.currentTarget;
+  const pct = e.offsetX / bar.offsetWidth;
+  elapsedSec = Math.floor(pct * currentVideo.durSec);
+}
+
+function toggleMute() {
+  const btn = document.getElementById('vol-btn');
+  btn.textContent = btn.textContent === '🔊' ? '🔇' : '🔊';
+}
+
+function completeVideo() {
+  stopVideo();
+  const reward = currentVideo.reward;
+  balance += reward;
+  document.getElementById('topbar-balance').textContent = balance.toLocaleString('pt-BR') + ' TBC';
+
+  // Mark as done
+  currentVideo.status = 'done';
+  document.getElementById('earn-overlay').classList.remove('show');
+
+  // Show reward popup
+  const popup = document.getElementById('reward-popup');
+  document.getElementById('rp-amount').textContent = `+${reward}`;
+  popup.classList.add('show');
+  setTimeout(() => popup.classList.remove('show'), 3000);
+
+  showToast(`🏆 Vídeo completo! +${reward} TBC adicionados ao saldo.`, 'success');
+  buildQueue();
+  buildGrid();
+}
+
+// ── Toast ────────────────────────────────────────────────
+function showToast(msg, type = 'info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  const icons = { success:'✅', error:'❌', info:'ℹ️' };
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span style="color:var(--white)">${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => { t.style.animation='slideOut .3s ease forwards'; setTimeout(()=>t.remove(),300); }, 3500);
+}
+
+// ── Init ─────────────────────────────────────────────────
+buildQueue();
+buildGrid();
+setTimeout(() => showToast('🎬 12 vídeos disponíveis para você ganhar TBC!', 'success'), 800);
+</script>
+</body>
+</html>

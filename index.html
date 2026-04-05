@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TubeCoin — Assista. Ganhe. Saque.</title>
+  <meta name="description" content="Plataforma descentralizada onde você assiste vídeos e ganha TubeCoins (TBC) — sacáveis via PIX. Por Nicolas Van Sagen." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Reset & Tokens ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:   #080a0f;
+      --dark:    #0e1117;
+      --card:    #13181f;
+      --border:  #1e2530;
+      --mid:     #2a3344;
+      --muted:   #5a6a80;
+      --light:   #c8d4e3;
+      --white:   #eef2f8;
+
+      --gold:    #f5c842;
+      --gold2:   #e8a800;
+      --green:   #22c97a;
+      --red:     #ff4d6a;
+      --blue:    #3a8eff;
+
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body:    'DM Sans', sans-serif;
+      --font-mono:    'JetBrains Mono', monospace;
+
+      --r: 12px;
+      --r-lg: 20px;
+      --trans: 0.22s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--light);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    button { cursor: pointer; border: none; background: none; font: inherit; }
+
+    /* ── Noise overlay ──────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── Scrollbar ──────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: var(--mid); border-radius: 3px; }
+
+    /* ── Typography ─────────────────────────────────────── */
+    .display { font-family: var(--font-display); line-height: 0.92; letter-spacing: 0.02em; }
+    .mono { font-family: var(--font-mono); }
+    .muted { color: var(--muted); }
+    .gold { color: var(--gold); }
+    .green { color: var(--green); }
+
+    /* ── Layout helpers ─────────────────────────────────── */
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    .section { padding: 96px 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .flex { display: flex; }
+    .flex-center { display: flex; align-items: center; justify-content: center; }
+    .gap-12 { gap: 12px; }
+    .gap-16 { gap: 16px; }
+
+    /* ── Card ───────────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(245,200,66,.04) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* ── Buttons ────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: var(--r);
+      font-weight: 600;
+      font-size: 15px;
+      transition: all var(--trans);
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: var(--black);
+    }
+    .btn-gold:hover { background: var(--gold2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,200,66,.3); }
+    .btn-outline {
+      border: 1.5px solid var(--border);
+      color: var(--light);
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+    .btn-green {
+      background: var(--green);
+      color: var(--black);
+    }
+    .btn-green:hover { filter: brightness(1.1); transform: translateY(-2px); }
+
+    /* ── Badge ──────────────────────────────────────────── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .badge-gold { background: rgba(245,200,66,.12); color: var(--gold); border: 1px solid rgba(245,200,66,.25); }
+    .badge-green { background: rgba(34,201,122,.12); color: var(--green); border: 1px solid rgba(34,201,122,.25); }
+
+    /* ── Divider ────────────────────────────────────────── */
+    .divider { height: 1px; background: var(--border); margin: 0; }
+
+    /* ════════════════════════════════════════════════════
+       NAV
+    ════════════════════════════════════════════════════ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(8,10,15,.8);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 26px;
+      color: var(--white);
+      letter-spacing: 0.04em;
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color var(--trans);
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta { display: flex; align-items: center; gap: 12px; }
+
+    /* ════════════════════════════════════════════════════
+       HERO
+    ════════════════════════════════════════════════════ */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: 68px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated grid background */
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+      opacity: 0.4;
+      animation: gridPulse 8s ease-in-out infinite;
+    }
+    @keyframes gridPulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 0.2; }
+    }
+
+    /* Glow orbs */
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+    .orb-1 {
+      width: 600px; height: 600px;
+      background: rgba(245,200,66,.06);
+      top: -200px; right: -100px;
+      animation: orbFloat 12s ease-in-out infinite;
+    }
+    .orb-2 {
+      width: 400px; height: 400px;
+      background: rgba(58,142,255,.05);
+      bottom: -100px; left: -100px;
+      animation: orbFloat 10s ease-in-out infinite reverse;
+    }
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(30px, -30px); }
+    }
+
+    .hero-content { position: relative; z-index: 1; }
+
+    .hero-eyebrow {
+      margin-bottom: 28px;
+    }
+
+    .hero-title {
+      font-size: clamp(64px, 9vw, 130px);
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+    .hero-title .accent {
+      color: var(--gold);
+      position: relative;
+      display: inline-block;
+    }
+    .hero-title .accent::after {
+      content: '';
+      position: absolute;
+      bottom: 4px; left: 0; right: 0;
+      height: 3px;
+      background: var(--gold);
+      border-radius: 2px;
+      opacity: 0.4;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(17px, 2.5vw, 21px);
+      color: var(--muted);
+      max-width: 540px;
+      margin: 24px 0 48px;
+      line-height: 1.7;
+    }
+
+    .hero-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 72px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+    }
+    .stat-item {}
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 42px;
+      color: var(--white);
+      line-height: 1;
+    }
+    .stat-num span { color: var(--gold); }
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Floating coin animation */
+    .hero-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .coin-wrapper {
+      position: relative;
+      width: 320px;
+      height: 320px;
+    }
+    .coin {
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #f5c842, #e8a800, #f5c842, #ffd700, #f5c842);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 80px;
+      color: var(--black);
+      box-shadow:
+        0 0 0 8px rgba(245,200,66,.15),
+        0 0 0 24px rgba(245,200,66,.06),
+        0 32px 80px rgba(245,200,66,.25);
+      animation: coinFloat 4s ease-in-out infinite;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    @keyframes coinFloat {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0) rotate(0deg); }
+      50% { transform: translate(-50%, -50%) translateY(-20px) rotate(5deg); }
+    }
+    .coin-ring {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(245,200,66,.2);
+      animation: ringPulse 3s ease-in-out infinite;
+    }
+    .coin-ring:nth-child(2) { inset: -20px; animation-delay: 0.5s; opacity: 0.6; }
+    .coin-ring:nth-child(3) { inset: -44px; animation-delay: 1s; opacity: 0.3; }
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(1); opacity: 0.3; }
+      50% { transform: scale(1.05); opacity: 0.6; }
+    }
+
+    /* Floating pills */
+    .pill {
+      position: absolute;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      animation: pillFloat 5s ease-in-out infinite;
+    }
+    .pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .pill-1 { top: 10px; right: -20px; animation-delay: 0s; }
+    .pill-2 { bottom: 30px; left: -30px; animation-delay: 1.5s; }
+    .pill-3 { top: 50%; right: -40px; animation-delay: 0.8s; }
+    @keyframes pillFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* ════════════════════════════════════════════════════
+       HOW IT WORKS
+    ════════════════════════════════════════════════════ */
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+    .step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 36px 28px;
+      position: relative;
+      transition: border-color var(--trans), transform var(--trans);
+    }
+    .step:first-child { border-radius: var(--r-lg) 0 0 var(--r-lg); }
+    .step:last-child { border-radius: 0 var(--r-lg) var(--r-lg) 0; }
+    .step:hover { border-color: var(--gold); transform: translateY(-4px); z-index: 1; }
+
+    .step-num {
+      font-family: var(--font-display);
+      font-size: 64px;
+      color: var(--border);
+      line-height: 1;
+      margin-bottom: 16px;
+      transition: color var(--trans);
+    }
+    .step:hover .step-num { color: var(--gold); }
+    .step-icon {
+      font-size: 28px;
+      margin-bottom: 16px;
+    }
+    .step h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+    .step p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+    .step-arrow {
+      position: absolute;
+      top: 50%;
+      right: -14px;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      background: var(--black);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      z-index: 2;
+      color: var(--muted);
+    }
+
+    /* ════════════════════════════════════════════════════
+       REWARDS TABLE
+    ════════════════════════════════════════════════════ */
+    .rewards-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 32px; align-items: start; }
+
+    .reward-tiers { display: flex; flex-direction: column; gap: 16px; }
+    .tier {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 20px 24px;
+      transition: all var(--trans);
+      cursor: default;
+    }
+    .tier:hover { border-color: var(--gold); transform: translateX(4px); }
+    .tier.featured { border-color: var(--gold); background: rgba(245,200,66,.05); }
+    .tier-icon { font-size: 32px; flex-shrink: 0; }
+    .tier-info { flex: 1; }
+    .tier-info h4 { font-size: 15px; font-weight: 700; color: var(--white); margin-bottom: 4px; }
+    .tier-info p { font-size: 13px; color: var(--muted); }
+    .tier-reward {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .tier-reward .amount {
+      font-family: var(--font-display);
+      font-size: 28px;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .tier-reward .unit { font-size: 12px; color: var(--muted); }
+
+    /* Calculator */
+    .calc-card { }
+    .calc-card h3 { font-size: 20px; font-weight: 700; color: var(--white); margin-bottom: 24px; }
+
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .calc-row:last-of-type { border-bottom: none; }
+    .calc-row .label { color: var(--muted); }
+    .calc-row .value { font-weight: 600; color: var(--white); font-family: var(--font-mono); }
+    .calc-row .value.highlight { color: var(--gold); font-size: 18px; }
+    .calc-row .value.pix { color: var(--green); }
+
+    .calc-slider-row { margin: 20px 0; }
+    .calc-slider-row label { font-size: 13px; color: var(--muted); margin-bottom: 8px; display: block; }
+    input[type="range"] {
+      width: 100%;
+      appearance: none;
+      height: 4px;
+      background: var(--mid);
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--gold);
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(245,200,66,.4);
+    }
+
+    /* ════════════════════════════════════════════════════
+       VIDEO PLAYER DEMO
+    ════════════════════════════════════════════════════ */
+    .demo-section { background: var(--dark); }
+    .demo-inner { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: center; }
+
+    .video-frame {
+      background: var(--black);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 16/9;
+    }
+    .video-placeholder {
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: linear-gradient(135deg, #0e1117 0%, #080a0f 100%);
+      position: relative;
+    }
+    .play-btn {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--trans);
+      font-size: 24px;
+    }
+    .play-btn:hover { transform: scale(1.1); box-shadow: 0 0 32px rgba(245,200,66,.4); }
+
+    .video-overlay-bar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,.9));
+      padding: 24px 20px 16px;
+    }
+    .progress-bar {
+      height: 3px;
+      background: var(--mid);
+      border-radius: 2px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 2px;
+      width: 35%;
+      animation: progressFill 8s linear infinite;
+    }
+    @keyframes progressFill {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    .video-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+    .earning-badge {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: rgba(34,201,122,.15);
+      border: 1px solid rgba(34,201,122,.3);
+      border-radius: 100px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .earning-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: blink 1.2s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    .demo-info h2 { font-size: clamp(32px, 4vw, 52px); color: var(--white); margin-bottom: 20px; }
+    .demo-info p { color: var(--muted); line-height: 1.8; margin-bottom: 32px; }
+
+    .feature-list { display: flex; flex-direction: column; gap: 16px; }
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .feature-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: rgba(245,200,66,.1);
+      border: 1px solid rgba(245,200,66,.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .feature-item h4 { font-size: 15px; font-weight: 600; color: var(--white); margin-bottom: 3px; }
+    .feature-item p { font-size: 13px; color: var(--muted); }
+
+    /* ════════════════════════════════════════════════════
+       PIX SECTION
+    ════════════════════════════════════════════════════ */
+    .pix-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+
+    .pix-phone {
+      max-width: 300px;
+      margin: 0 auto;
+      background: var(--dark);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: 24px 20px;
+      position: relative;
+    }
+    .phone-notch {
+      width: 80px; height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      margin: 0 auto 24px;
+    }
+    .pix-card-inner {
+      background: var(--card);
+      border-radius: var(--r);
+      padding: 20px;
+      margin-bottom: 12px;
+    }
+    .pix-logo {
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: var(--green);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pix-amount {
+      font-family: var(--font-display);
+      font-size: 44px;
+      color: var(--white);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .pix-amount span { color: var(--green); }
+    .pix-dest { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .pix-status {
+      background: rgba(34,201,122,.1);
+      border: 1px solid rgba(34,201,122,.2);
+      border-radius: var(--r);
+      padding: 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .pix-info h2 { font-size: clamp(32px, 4vw, 52px); color: var(--white); margin-bottom: 20px; }
+    .pix-info p { color: var(--muted); line-height: 1.8; margin-bottom: 32px; }
+
+    .pix-keys { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
+    .pix-key-badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--light);
+    }
+
+    /* ════════════════════════════════════════════════════
+       GOVERNANCE
+    ════════════════════════════════════════════════════ */
+    .gov-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; }
+
+    .proposal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 20px;
+      margin-bottom: 12px;
+      transition: border-color var(--trans);
+    }
+    .proposal:hover { border-color: var(--mid); }
+    .proposal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .proposal-title { font-weight: 600; color: var(--white); font-size: 15px; }
+    .proposal-meta { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+    .vote-bar { height: 6px; background: var(--mid); border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+    .vote-fill { height: 100%; background: linear-gradient(90deg, var(--green), #16a85f); border-radius: 3px; }
+    .vote-stats { display: flex; justify-content: space-between; font-size: 12px; }
+    .vote-for { color: var(--green); font-weight: 600; }
+    .vote-against { color: var(--red); font-weight: 600; }
+
+    /* ════════════════════════════════════════════════════
+       AUDIT DASHBOARD
+    ════════════════════════════════════════════════════ */
+    .audit-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+    .audit-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 24px;
+      text-align: center;
+    }
+    .audit-stat .num {
+      font-family: var(--font-display);
+      font-size: 36px;
+      color: var(--white);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .audit-stat .num.gold { color: var(--gold); }
+    .audit-stat .num.green { color: var(--green); }
+    .audit-stat .lbl { font-size: 13px; color: var(--muted); }
+
+    .tx-list { display: flex; flex-direction: column; gap: 2px; }
+    .tx-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      transition: background var(--trans);
+    }
+    .tx-row:hover { background: var(--dark); }
+    .tx-row:first-child { border-radius: var(--r) var(--r) 0 0; }
+    .tx-row:last-child { border-radius: 0 0 var(--r) var(--r); }
+    .tx-type {
+      width: 80px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .tx-type.watch { background: rgba(58,142,255,.15); color: var(--blue); }
+    .tx-type.withdraw { background: rgba(34,201,122,.15); color: var(--green); }
+    .tx-addr { color: var(--muted); font-family: var(--font-mono); flex: 1; }
+    .tx-amount { font-family: var(--font-mono); font-weight: 700; color: var(--gold); margin-left: auto; }
+    .tx-time { color: var(--muted); flex-shrink: 0; }
+
+    /* ════════════════════════════════════════════════════
+       CTA
+    ════════════════════════════════════════════════════ */
+    .cta-section {
+      background: var(--dark);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      padding: 120px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(245,200,66,.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-section h2 {
+      font-size: clamp(48px, 7vw, 96px);
+      color: var(--white);
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .cta-section p { font-size: 18px; color: var(--muted); margin-bottom: 48px; }
+    .cta-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+    /* ════════════════════════════════════════════════════
+       FOOTER
+    ════════════════════════════════════════════════════ */
+    footer {
+      padding: 60px 0 32px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 48px;
+    }
+    .footer-brand p { font-size: 14px; color: var(--muted); margin-top: 12px; max-width: 280px; line-height: 1.7; }
+    .footer-col h4 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 16px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul li a { font-size: 14px; color: var(--muted); transition: color var(--trans); }
+    .footer-col ul li a:hover { color: var(--white); }
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-bottom a { color: var(--gold); }
+
+    /* ── Scroll animations ─────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* ── Responsive ────────────────────────────── */
+    @media (max-width: 900px) {
+      .hero { padding-top: 80px; }
+      .grid-2, .rewards-grid, .demo-inner, .pix-inner, .gov-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .step:first-child { border-radius: var(--r-lg) 0 0 0; }
+      .step:last-child { border-radius: 0 0 var(--r-lg) 0; }
+      .audit-stats { grid-template-columns: 1fr 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .hero-stats { flex-wrap: wrap; gap: 24px; }
+      .hero-visual { display: none; }
+      .nav-links { display: none; }
+      .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     NAV
+══════════════════════════════════════════════════ -->
+<nav>
+  <div class="container nav-inner">
+    <div class="nav-logo">TUBE<span>COIN</span></div>
+    <ul class="nav-links">
+      <li><a href="#como-funciona">Como Funciona</a></li>
+      <li><a href="#recompensas">Recompensas</a></li>
+      <li><a href="#pix">PIX</a></li>
+      <li><a href="#governanca">Governança</a></li>
+      <li><a href="#auditoria">Auditoria</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="https://github.com/nicolasvansagen/tubecoin" target="_blank" class="btn btn-outline" style="padding:10px 20px;font-size:14px;">
+        GitHub
+      </a>
+      <a href="#recompensas" class="btn btn-gold" style="padding:10px 20px;font-size:14px;">
+        Começar Agora
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-orb orb-1"></div>
+  <div class="hero-orb orb-2"></div>
+
+  <div class="container grid-2" style="align-items:center; min-height:calc(100vh - 68px); padding-top:60px; padding-bottom:60px;">
+
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <span class="badge badge-gold">🚀 Plataforma Descentralizada · Open Source</span>
+      </div>
+
+      <h1 class="display hero-title">
+        ASSISTA.<br>
+        GANHE.<br>
+        <span class="accent">SAQUE.</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        TubeCoin é a plataforma onde cada vídeo assistido gera <strong style="color:var(--white)">TubeCoins (TBC)</strong> reais — acumuláveis e sacáveis direto para o seu <strong style="color:var(--gold)">PIX</strong>. Tudo on-chain, transparente e auditável.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#como-funciona" class="btn btn-gold">Assistir e Ganhar →</a>
+        <a href="docs/WHITEPAPER.md" class="btn btn-outline">📄 Whitepaper</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num">10<span>+</span></div>
+          <div class="stat-label">TBC por visualização</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">100<span>M</span></div>
+          <div class="stat-label">Supply máximo</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">0<span>%</span></div>
+          <div class="stat-label">Taxa de saque</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num"><span>R$</span>PIX</div>
+          <div class="stat-label">Pagamento instantâneo</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="coin-wrapper">
+        <div class="coin-ring"></div>
+        <div class="coin-ring"></div>
+        <div class="coin-ring"></div>
+        <div class="coin">₮</div>
+
+        <div class="pill pill-1">
+          <div class="pill-dot"></div>
+          +15 TBC ganhos
+        </div>
+        <div class="pill pill-2">
+          💸 R$ 1,50 sacado
+        </div>
+        <div class="pill pill-3" style="font-family:var(--font-mono);font-size:11px;">
+          0x4f2a...8b3c ✓
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     COMO FUNCIONA
+══════════════════════════════════════════════════ -->
+<section id="como-funciona" class="section">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:64px;" class="reveal">
+      <span class="badge badge-gold" style="margin-bottom:20px;">Simples assim</span>
+      <h2 class="display" style="font-size:clamp(40px,6vw,80px);color:var(--white);">COMO FUNCIONA</h2>
+      <p style="color:var(--muted);font-size:17px;margin-top:16px;max-width:500px;margin-left:auto;margin-right:auto;">
+        Da visualização ao PIX em 4 passos. Tudo verificado pela blockchain.
+      </p>
+    </div>
+
+    <div class="steps">
+      <div class="step reveal reveal-delay-1">
+        <div class="step-num">01</div>
+        <div class="step-icon">🎬</div>
+        <h3>Assista o Vídeo</h3>
+        <p>Escolha qualquer vídeo na plataforma. Assista pelo menos 30 segundos para qualificar a recompensa.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step reveal reveal-delay-2">
+        <div class="step-num">02</div>
+        <div class="step-icon">🔒</div>
+        <h3>Validação Antifraude</h3>
+        <p>Nosso sistema verifica CAPTCHA + heartbeats + cooldown on-chain para garantir visualizações reais.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step reveal reveal-delay-3">
+        <div class="step-num">03</div>
+        <div class="step-icon">🪙</div>
+        <h3>Receba TubeCoins</h3>
+        <p>TubeCoins são mintados diretamente na sua carteira via smart contract. 10 TBC base, 15 TBC com bônus.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step reveal" style="transition-delay:.4s">
+        <div class="step-num">04</div>
+        <div class="step-icon">💸</div>
+        <h3>Saque via PIX</h3>
+        <p>Converta seus TubeCoins em BRL e receba via PIX. Instantâneo, sem burocracia.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     RECOMPENSAS
+══════════════════════════════════════════════════ -->
+<section id="recompensas" class="section" style="background:var(--dark);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="container">
+    <div style="margin-bottom:56px;" class="reveal">
+      <span class="badge badge-gold" style="margin-bottom:20px;">Transparente e Auditável</span>
+      <h2 class="display" style="font-size:clamp(40px,6vw,80px);color:var(--white);">RECOMPENSAS</h2>
+    </div>
+
+    <div class="rewards-grid">
+      <div class="reveal">
+        <div class="reward-tiers">
+          <div class="tier">
+            <div class="tier-icon">▶️</div>
+            <div class="tier-info">
+              <h4>Visualização Básica</h4>
+              <p>Assistiu pelo menos 30 segundos</p>
+            </div>
+            <div class="tier-reward">
+              <div class="amount">10</div>
+              <div class="unit">TBC</div>
+            </div>
+          </div>
+          <div class="tier featured">
+            <div class="tier-icon">⭐</div>
+            <div class="tier-info">
+              <h4>Visualização Completa</h4>
+              <p>Assistiu 60 segundos ou mais — bônus de 50%</p>
+            </div>
+            <div class="tier-reward">
+              <div class="amount">15</div>
+              <div class="unit">TBC</div>
+            </div>
+          </div>
+          <div class="tier" style="background:rgba(255,77,106,.04);border-color:rgba(255,77,106,.15);">
+            <div class="tier-icon">⏱️</div>
+            <div class="tier-info">
+              <h4>Cooldown por Vídeo</h4>
+              <p>Mesmo vídeo só conta 1x por hora</p>
+            </div>
+            <div class="tier-reward">
+              <div class="amount" style="color:var(--muted);font-size:20px;">1h</div>
+              <div class="unit">intervalo</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);">
+          <p style="font-size:13px;color:var(--muted);display:flex;align-items:flex-start;gap:10px;">
+            <span style="color:var(--gold);font-size:16px;flex-shrink:0;">ℹ️</span>
+            A taxa de conversão (padrão: 100 TBC = R$0,01) é definida pela comunidade via votação DAO e pode ser ajustada por proposta aprovada.
+          </p>
+        </div>
+      </div>
+
+      <!-- Calculadora -->
+      <div class="card reveal reveal-delay-2">
+        <h3>📊 Calculadora de Ganhos</h3>
+
+        <div class="calc-slider-row">
+          <label>Vídeos por dia: <strong id="videos-val" style="color:var(--white);">20</strong></label>
+          <input type="range" id="videos-slider" min="1" max="100" value="20" />
+        </div>
+        <div class="calc-slider-row">
+          <label>Dias por mês: <strong id="days-val" style="color:var(--white);">25</strong></label>
+          <input type="range" id="days-slider" min="1" max="31" value="25" />
+        </div>
+
+        <div class="divider" style="margin:20px 0;"></div>
+
+        <div class="calc-row">
+          <span class="label">TBC por vídeo (média)</span>
+          <span class="value">12,5 TBC</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">TBC por dia</span>
+          <span class="value" id="tbc-day">250 TBC</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">TBC por mês</span>
+          <span class="value highlight" id="tbc-month">6.250 TBC</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">Valor em BRL (taxa atual)</span>
+          <span class="value pix" id="brl-month">≈ R$ 0,63</span>
+        </div>
+
+        <a href="#como-funciona" class="btn btn-gold" style="width:100%;justify-content:center;margin-top:20px;">
+          Começar a Ganhar →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     DEMO PLAYER
+══════════════════════════════════════════════════ -->
+<section class="section demo-section">
+  <div class="container demo-inner">
+    <div class="reveal">
+      <div class="video-frame">
+        <div class="video-placeholder">
+          <div class="earning-badge">
+            <div class="earning-dot"></div>
+            Ganhando TBC...
+          </div>
+          <div style="font-size:48px;">🎥</div>
+          <div style="font-size:15px;color:var(--muted);">Clique para assistir e ganhar</div>
+          <div class="play-btn" onclick="this.style.transform='scale(.9)'">▶</div>
+          <div class="video-overlay-bar">
+            <div class="progress-bar"><div class="progress-fill"></div></div>
+            <div class="video-meta">
+              <span>00:45 / 02:10</span>
+              <span style="color:var(--gold);font-weight:700;">+10 TBC garantidos ✓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-info reveal reveal-delay-2">
+      <h2 class="display">GANHE ENQUANTO ASSISTE</h2>
+      <p>Cada segundo conta. A plataforma rastreia sua visualização em tempo real e registra a recompensa direto na blockchain assim que você bate o tempo mínimo.</p>
+
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-icon">🛡️</div>
+          <div>
+            <h4>Antifraude em Múltiplas Camadas</h4>
+            <p>CAPTCHA + heartbeat + cooldown on-chain. Impossível de burlar.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">⛓️</div>
+          <div>
+            <h4>Registro Imutável na Blockchain</h4>
+            <p>Cada visualização gera uma transação auditável. Seu histórico é público.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">⚡</div>
+          <div>
+            <h4>Recompensa Instantânea</h4>
+            <p>TubeCoins chegam na sua carteira em segundos após a validação.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     PIX
+══════════════════════════════════════════════════ -->
+<section id="pix" class="section" style="background:var(--dark);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="container pix-inner">
+    <div class="pix-info reveal">
+      <span class="badge badge-green" style="margin-bottom:24px;">💚 Pagamento Brasileiro</span>
+      <h2 class="display">SAQUE VIA PIX<br>NA HORA</h2>
+      <p>Acumulou TubeCoins? Converta em BRL e receba direto no seu PIX. Sem espera, sem taxa de saque, sem burocracia. Tudo processado pelo smart contract.</p>
+
+      <div style="margin-bottom:28px;">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;">Chaves PIX aceitas</p>
+        <div class="pix-keys">
+          <span class="pix-key-badge">📱 Telefone</span>
+          <span class="pix-key-badge">✉️ E-mail</span>
+          <span class="pix-key-badge">🪪 CPF/CNPJ</span>
+          <span class="pix-key-badge">🔑 Chave Aleatória</span>
+        </div>
+      </div>
+
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:32px;">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:12px;font-weight:600;">Exemplo de conversão</div>
+        <div style="font-family:var(--font-mono);font-size:14px;color:var(--light);">
+          10.000 TBC → <span style="color:var(--green);font-weight:700;">R$ 1,00</span><br>
+          100.000 TBC → <span style="color:var(--green);font-weight:700;">R$ 10,00</span><br>
+          <span style="color:var(--muted);font-size:12px;">Taxa definida pela DAO · 100 TBC = R$ 0,01</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="#recompensas" class="btn btn-green">Calcular Meu Saque</a>
+        <a href="docs/WHITEPAPER.md#6-conversão-e-saque-via-pix" class="btn btn-outline">Ver Documentação</a>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-2">
+      <div class="pix-phone">
+        <div class="phone-notch"></div>
+        <div style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:20px;">Saque TubeCoin</div>
+
+        <div class="pix-card-inner">
+          <div class="pix-logo">
+            <span>◆</span> PIX Instantâneo
+          </div>
+          <div class="pix-amount"><span>R$</span> 1,50</div>
+          <div class="pix-dest">→ usuario@email.com</div>
+          <div class="pix-status">✓ Transferência Aprovada</div>
+        </div>
+
+        <div style="background:var(--card);border-radius:var(--r);padding:16px;font-size:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <span style="color:var(--muted)">TBC convertidos</span>
+            <span style="color:var(--gold);font-weight:700;font-family:var(--font-mono)">15.000 TBC</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <span style="color:var(--muted)">Taxa de saque</span>
+            <span style="color:var(--green);font-weight:700;">R$ 0,00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:var(--muted)">Tx Hash</span>
+            <span style="color:var(--muted);font-family:var(--font-mono)">0x4f2a...8b3c</span>
+          </div>
+        </div>
+
+        <div style="text-align:center;margin-top:16px;font-size:11px;color:var(--muted);">
+          Processado em <strong style="color:var(--green);">3 segundos</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     GOVERNANÇA DAO
+══════════════════════════════════════════════════ -->
+<section id="governanca" class="section">
+  <div class="container">
+    <div style="margin-bottom:56px;" class="reveal">
+      <span class="badge badge-gold" style="margin-bottom:20px;">Poder para a Comunidade</span>
+      <h2 class="display" style="font-size:clamp(40px,6vw,80px);color:var(--white);">GOVERNANÇA DAO</h2>
+      <p style="color:var(--muted);font-size:17px;margin-top:16px;max-width:560px;">
+        Nenhuma empresa controla o TubeCoin. Qualquer holder com 100+ TBC pode propor mudanças. A comunidade decide.
+      </p>
+    </div>
+
+    <div class="gov-grid">
+      <div class="reveal">
+        <h3 style="font-size:17px;font-weight:700;color:var(--white);margin-bottom:20px;">Propostas em Votação</h3>
+
+        <div class="proposal">
+          <div class="proposal-header">
+            <div class="proposal-title">Reduzir taxa: 100 → 80 TBC/centavo</div>
+            <span class="badge badge-gold" style="font-size:10px;">Ativa</span>
+          </div>
+          <div class="proposal-meta">Proposta #7 · por 0x8f2a...3b · 3 dias restantes</div>
+          <div class="vote-bar"><div class="vote-fill" style="width:72%"></div></div>
+          <div class="vote-stats">
+            <span class="vote-for">✓ 72% a favor</span>
+            <span class="vote-against">✗ 28% contra</span>
+          </div>
+        </div>
+
+        <div class="proposal">
+          <div class="proposal-header">
+            <div class="proposal-title">Mínimo de saque: 1.000 → 500 TBC</div>
+            <span class="badge badge-gold" style="font-size:10px;">Ativa</span>
+          </div>
+          <div class="proposal-meta">Proposta #8 · por 0x3c9e...7f · 5 dias restantes</div>
+          <div class="vote-bar"><div class="vote-fill" style="width:58%"></div></div>
+          <div class="vote-stats">
+            <span class="vote-for">✓ 58% a favor</span>
+            <span class="vote-against">✗ 42% contra</span>
+          </div>
+        </div>
+
+        <div class="proposal" style="opacity:.6;">
+          <div class="proposal-header">
+            <div class="proposal-title">Bônus de 100% para vídeos ≥ 5min</div>
+            <span class="badge" style="background:rgba(90,106,128,.2);color:var(--muted);font-size:10px;border:1px solid var(--border);">Encerrada</span>
+          </div>
+          <div class="proposal-meta">Proposta #6 · Aprovada · Executada</div>
+          <div class="vote-bar"><div class="vote-fill" style="width:81%"></div></div>
+          <div class="vote-stats">
+            <span class="vote-for">✓ 81% aprovação</span>
+            <span style="color:var(--green);font-size:12px;">✅ Executada on-chain</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay-2">
+        <div class="card" style="margin-bottom:24px;">
+          <h3 style="font-size:18px;font-weight:700;color:var(--white);margin-bottom:20px;">Como Participar</h3>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;gap:14px;">
+              <div style="width:32px;height:32px;border-radius:50%;background:rgba(245,200,66,.15);border:1px solid rgba(245,200,66,.3);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--gold);flex-shrink:0;font-size:14px;">1</div>
+              <div><p style="font-size:14px;color:var(--light);">Acumule pelo menos <strong style="color:var(--gold)">100 TBC</strong> para poder criar propostas.</p></div>
+            </div>
+            <div style="display:flex;gap:14px;">
+              <div style="width:32px;height:32px;border-radius:50%;background:rgba(245,200,66,.15);border:1px solid rgba(245,200,66,.3);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--gold);flex-shrink:0;font-size:14px;">2</div>
+              <div><p style="font-size:14px;color:var(--light);">Crie uma proposta ou vote em propostas existentes. Seu peso de voto = seu saldo TBC.</p></div>
+            </div>
+            <div style="display:flex;gap:14px;">
+              <div style="width:32px;height:32px;border-radius:50%;background:rgba(245,200,66,.15);border:1px solid rgba(245,200,66,.3);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--gold);flex-shrink:0;font-size:14px;">3</div>
+              <div><p style="font-size:14px;color:var(--light);">Após 7 dias, se quórum atingido e maioria a favor: <strong style="color:var(--green)">execução automática on-chain.</strong></p></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;">Parâmetros Atuais</div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;">
+              <span style="color:var(--muted)">Período de votação</span>
+              <span style="font-family:var(--font-mono);color:var(--white)">7 dias</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;">
+              <span style="color:var(--muted)">Quórum mínimo</span>
+              <span style="font-family:var(--font-mono);color:var(--white)">10.000 TBC</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;">
+              <span style="color:var(--muted)">TBC p/ propor</span>
+              <span style="font-family:var(--font-mono);color:var(--white)">100 TBC</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     AUDITORIA
+══════════════════════════════════════════════════ -->
+<section id="auditoria" class="section" style="background:var(--dark);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="container">
+    <div style="margin-bottom:56px;" class="reveal">
+      <span class="badge badge-green" style="margin-bottom:20px;">100% Transparente</span>
+      <h2 class="display" style="font-size:clamp(40px,6vw,80px);color:var(--white);">PAINEL DE AUDITORIA</h2>
+      <p style="color:var(--muted);font-size:17px;margin-top:16px;max-width:560px;">
+        Todos os dados são públicos e verificáveis na blockchain. Qualquer pessoa pode auditar.
+      </p>
+    </div>
+
+    <div class="audit-stats reveal">
+      <div class="audit-stat">
+        <div class="num" id="stat-supply">1.23M</div>
+        <div class="lbl">TBC em Circulação</div>
+      </div>
+      <div class="audit-stat">
+        <div class="num gold" id="stat-views">48.291</div>
+        <div class="lbl">Visualizações Registradas</div>
+      </div>
+      <div class="audit-stat">
+        <div class="num green" id="stat-withdrawals">1.847</div>
+        <div class="lbl">Saques PIX Realizados</div>
+      </div>
+      <div class="audit-stat">
+        <div class="num" id="stat-users">9.120</div>
+        <div class="lbl">Usuários Ativos</div>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-2">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3 style="font-size:17px;font-weight:700;color:var(--white);">Transações Recentes</h3>
+        <a href="https://polygonscan.com" target="_blank" style="font-size:13px;color:var(--gold);">Ver no Explorer →</a>
+      </div>
+
+      <div class="tx-list">
+        <div class="tx-row">
+          <span class="tx-type watch">View</span>
+          <span class="tx-addr">0x4f2a...8b3c</span>
+          <span style="color:var(--muted);font-size:13px;">vídeo #4821</span>
+          <span class="tx-amount">+15 TBC</span>
+          <span class="tx-time">agora</span>
+        </div>
+        <div class="tx-row">
+          <span class="tx-type withdraw">Saque</span>
+          <span class="tx-addr">0x9e3b...1a7f</span>
+          <span style="color:var(--muted);font-size:13px;">PIX aprovado</span>
+          <span class="tx-amount" style="color:var(--green);">-1.000 TBC</span>
+          <span class="tx-time">2 min</span>
+        </div>
+        <div class="tx-row">
+          <span class="tx-type watch">View</span>
+          <span class="tx-addr">0x7c1d...5e92</span>
+          <span style="color:var(--muted);font-size:13px;">vídeo #3301</span>
+          <span class="tx-amount">+10 TBC</span>
+          <span class="tx-time">5 min</span>
+        </div>
+        <div class="tx-row">
+          <span class="tx-type watch">View</span>
+          <span class="tx-addr">0x2b8a...0c4d</span>
+          <span style="color:var(--muted);font-size:13px;">vídeo #5512</span>
+          <span class="tx-amount">+15 TBC</span>
+          <span class="tx-time">8 min</span>
+        </div>
+        <div class="tx-row">
+          <span class="tx-type withdraw">Saque</span>
+          <span class="tx-addr">0x5f3c...7a2e</span>
+          <span style="color:var(--muted);font-size:13px;">PIX aprovado</span>
+          <span class="tx-amount" style="color:var(--green);">-5.000 TBC</span>
+          <span class="tx-time">12 min</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:32px;padding:24px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);display:flex;gap:16px;align-items:flex-start;" class="reveal">
+      <span style="font-size:24px;">🔍</span>
+      <div>
+        <h4 style="color:var(--white);font-size:15px;font-weight:700;margin-bottom:6px;">Consulte qualquer endereço</h4>
+        <p style="font-size:13px;color:var(--muted);">Use o endpoint <code style="background:var(--dark);padding:2px 8px;border-radius:4px;color:var(--gold);">GET /api/audit/user/:address</code> para consultar o histórico completo de qualquer usuário. Dados on-chain, imutáveis.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     CTA
+══════════════════════════════════════════════════ -->
+<section class="cta-section">
+  <div class="container">
+    <div class="reveal">
+      <span class="badge badge-gold" style="margin-bottom:28px;">Open Source · MIT License</span>
+      <h2 class="display">COMECE A<br>GANHAR <span class="gold">AGORA</span></h2>
+      <p>Código aberto. Sem taxas ocultas. Sem promessas vazias.<br>Apenas visualizações reais gerando valor real.</p>
+      <div class="cta-actions">
+        <a href="#como-funciona" class="btn btn-gold" style="font-size:17px;padding:16px 36px;">🎬 Assistir e Ganhar</a>
+        <a href="https://github.com/nicolasvansagen/tubecoin" target="_blank" class="btn btn-outline" style="font-size:17px;padding:16px 36px;">⭐ GitHub</a>
+        <a href="docs/WHITEPAPER.md" class="btn btn-outline" style="font-size:17px;padding:16px 36px;">📄 Whitepaper</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="nav-logo">TUBE<span style="color:var(--gold)">COIN</span></div>
+        <p>Plataforma descentralizada de recompensas por visualização de vídeos. Cada view gera valor real para os usuários.</p>
+        <p style="margin-top:12px;font-size:12px;color:var(--muted);">Idealizado por <strong style="color:var(--white)">Nicolas Van Sagen</strong></p>
+      </div>
+      <div class="footer-col">
+        <h4>Plataforma</h4>
+        <ul>
+          <li><a href="#como-funciona">Como Funciona</a></li>
+          <li><a href="#recompensas">Recompensas</a></li>
+          <li><a href="#pix">Saque PIX</a></li>
+          <li><a href="#governanca">Governança DAO</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Developers</h4>
+        <ul>
+          <li><a href="docs/WHITEPAPER.md">Whitepaper</a></li>
+          <li><a href="https://github.com/nicolasvansagen/tubecoin">GitHub</a></li>
+          <li><a href="#auditoria">API Pública</a></li>
+          <li><a href="contracts/TubeCoin.sol">Smart Contracts</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Comunidade</h4>
+        <ul>
+          <li><a href="#">Discord</a></li>
+          <li><a href="#">Telegram</a></li>
+          <li><a href="#">Twitter/X</a></li>
+          <li><a href="#">Fórum DAO</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 TubeCoin · Licença <a href="#">MIT</a> · Autor: <a href="#">Nicolas Van Sagen</a></span>
+      <span style="font-family:var(--font-mono);font-size:12px;">v1.0.0 · Polygon Network</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════════════════ -->
+<script>
+  // ── Calculadora ────────────────────────────────
+  const videosSlider = document.getElementById('videos-slider');
+  const daysSlider = document.getElementById('days-slider');
+  const videosVal = document.getElementById('videos-val');
+  const daysVal = document.getElementById('days-val');
+  const tbcDay = document.getElementById('tbc-day');
+  const tbcMonth = document.getElementById('tbc-month');
+  const brlMonth = document.getElementById('brl-month');
+
+  function updateCalc() {
+    const videos = parseInt(videosSlider.value);
+    const days = parseInt(daysSlider.value);
+    const avgReward = 12.5; // média entre 10 e 15
+    const tubePerDay = videos * avgReward;
+    const tubePerMonth = tubePerDay * days;
+    const brl = tubePerMonth / 10000; // 100 TBC = R$0,01 → 10.000 TBC = R$1
+
+    videosVal.textContent = videos;
+    daysVal.textContent = days;
+    tbcDay.textContent = tubePerDay.toLocaleString('pt-BR') + ' TBC';
+    tbcMonth.textContent = tubePerMonth.toLocaleString('pt-BR') + ' TBC';
+    brlMonth.textContent = '≈ R$ ' + brl.toFixed(2);
+  }
+
+  videosSlider.addEventListener('input', updateCalc);
+  daysSlider.addEventListener('input', updateCalc);
+  updateCalc();
+
+  // ── Scroll reveal ──────────────────────────────
+  const observer = new IntersectionObserver(
+    (entries) => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+    { threshold: 0.12 }
+  );
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ── Contador animado ───────────────────────────
+  function animateCounter(el, target, suffix = '') {
+    let start = 0;
+    const duration = 2000;
+    const step = timestamp => {
+      if (!start) start = timestamp;
+      const progress = Math.min((timestamp - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.floor(eased * target);
+      el.textContent = current.toLocaleString('pt-BR') + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  const statsObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        animateCounter(document.getElementById('stat-supply'), 1230000, '');
+        animateCounter(document.getElementById('stat-views'), 48291, '');
+        animateCounter(document.getElementById('stat-withdrawals'), 1847, '');
+        animateCounter(document.getElementById('stat-users'), 9120, '');
+        statsObserver.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+
+  const auditSection = document.getElementById('auditoria');
+  if (auditSection) statsObserver.observe(auditSection);
+</script>
+</body>
+</html>
